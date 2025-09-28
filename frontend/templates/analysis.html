@@ -1,0 +1,516 @@
+{% extends "base.html" %}
+
+{% block title %}Contract Analysis - {{ filename }} - ContractIQ{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Analysis Header -->
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{{ url_for('dashboard') }}" class="text-decoration-none">
+                            <i class="fas fa-chart-dashboard me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Analysis</li>
+                </ol>
+            </nav>
+            <h1 class="display-6 fw-bold text-primary mb-2">
+                <i class="fas fa-chart-line me-2"></i>
+                Contract Analysis
+            </h1>
+            <div class="d-flex align-items-center gap-3 text-muted">
+                <span>
+                    <i class="fas fa-file me-1"></i>
+                    {{ filename }}
+                </span>
+                <span class="badge bg-{% if status == 'assessed' %}success{% else %}secondary{% endif %}">
+                    {{ status | title }}
+                </span>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" onclick="window.print()">
+                <i class="fas fa-print me-1"></i>Print
+            </button>
+            <a href="{{ url_for('upload_contract') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>New Analysis
+            </a>
+        </div>
+    </div>
+
+    {% if summary %}
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <div class="mb-2">
+                        <i class="fas fa-list-ol fa-2x text-primary"></i>
+                    </div>
+                    <h3 class="fw-bold text-primary">{{ summary.total_clauses }}</h3>
+                    <p class="text-muted mb-0 small">Total Clauses</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <div class="mb-2">
+                        <i class="fas fa-exclamation-triangle fa-2x text-danger"></i>
+                    </div>
+                    <h3 class="fw-bold text-danger">{{ summary.high_risk_count }}</h3>
+                    <p class="text-muted mb-0 small">High Risk</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <div class="mb-2">
+                        <i class="fas fa-exclamation-circle fa-2x text-warning"></i>
+                    </div>
+                    <h3 class="fw-bold text-warning">{{ summary.medium_risk_count }}</h3>
+                    <p class="text-muted mb-0 small">Medium Risk</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <div class="mb-2">
+                        <i class="fas fa-check-circle fa-2x text-success"></i>
+                    </div>
+                    <h3 class="fw-bold text-success">{{ summary.low_risk_count }}</h3>
+                    <p class="text-muted mb-0 small">Low Risk</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Risk Overview -->
+    <div class="row mb-5">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tachometer-alt text-primary me-2"></i>
+                        Risk Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-semibold">Overall Risk Score</span>
+                                <span class="badge bg-{% if summary.avg_risk_score > 0.7 %}danger{% elif summary.avg_risk_score > 0.4 %}warning{% else %}success{% endif %} fs-6">
+                                    {{ (summary.avg_risk_score * 100) | round | int }}%
+                                </span>
+                            </div>
+                            <div class="progress mb-3" style="height: 12px;">
+                                <div class="progress-bar bg-{% if summary.avg_risk_score > 0.7 %}danger{% elif summary.avg_risk_score > 0.4 %}warning{% else %}success{% endif %}" 
+                                     style="width: {{ (summary.avg_risk_score * 100) | round }}%"></div>
+                            </div>
+                            
+                            <div class="small text-muted mb-2">Risk Distribution</div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-danger" 
+                                     style="width: {{ summary.high_risk_percentage }}%"
+                                     data-bs-toggle="tooltip" 
+                                     title="High Risk: {{ summary.high_risk_percentage }}%"></div>
+                                <div class="progress-bar bg-warning" 
+                                     style="width: {{ summary.medium_risk_percentage }}%"
+                                     data-bs-toggle="tooltip" 
+                                     title="Medium Risk: {{ summary.medium_risk_percentage }}%"></div>
+                                <div class="progress-bar bg-success" 
+                                     style="width: {{ summary.low_risk_percentage }}%"
+                                     data-bs-toggle="tooltip" 
+                                     title="Low Risk: {{ summary.low_risk_percentage }}%"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="row g-3 text-center">
+                                <div class="col-12">
+                                    <div class="p-3 bg-light rounded">
+                                        <h6 class="text-{% if summary.max_risk_score > 0.8 %}danger{% elif summary.max_risk_score > 0.6 %}warning{% else %}success{% endif %} mb-1">
+                                            {{ (summary.max_risk_score * 100) | round | int }}%
+                                        </h6>
+                                        <small class="text-muted">Highest Risk Clause</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0">
+                    <h6 class="mb-0">
+                        <i class="fas fa-tags text-primary me-2"></i>
+                        Category Breakdown
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if summary.category_distribution %}
+                        {% for category, data in summary.category_distribution.items() %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-capitalize">{{ category | replace('_', ' ') }}</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-light text-dark">{{ data.count }}</span>
+                                <span class="small text-{% if data.avg_risk > 0.7 %}danger{% elif data.avg_risk > 0.4 %}warning{% else %}success{% endif %}">
+                                    {{ (data.avg_risk * 100) | round | int }}%
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted small mb-0">No category data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Filter and Search -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text" id="search-input" class="form-control border-start-0" 
+                               placeholder="Search clauses...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select id="risk-filter" class="form-select">
+                        <option value="">All Risk Levels</option>
+                        <option value="critical">Critical Risk</option>
+                        <option value="high">High Risk</option>
+                        <option value="medium">Medium Risk</option>
+                        <option value="low">Low Risk</option>
+                        <option value="minimal">Minimal Risk</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select id="category-filter" class="form-select">
+                        <option value="">All Categories</option>
+                        <option value="liability">Liability</option>
+                        <option value="termination">Termination</option>
+                        <option value="indemnification">Indemnification</option>
+                        <option value="payment">Payment</option>
+                        <option value="confidentiality">Confidentiality</option>
+                        <option value="intellectual_property">Intellectual Property</option>
+                        <option value="general">General</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-secondary w-100" onclick="clearFilters()">
+                        <i class="fas fa-times me-1"></i>Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assessment Results -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent border-0">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-list text-primary me-2"></i>
+                    Clause Analysis
+                    <span id="results-count" class="text-muted small">
+                        ({{ assessments | length }} clauses)
+                    </span>
+                </h5>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="expandAll()">
+                        <i class="fas fa-expand-arrows-alt me-1"></i>Expand All
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="collapseAll()">
+                        <i class="fas fa-compress-arrows-alt me-1"></i>Collapse All
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div id="assessments-container">
+                {% for assessment in assessments %}
+                <div class="assessment-item border-bottom" 
+                     data-risk-level="{{ assessment.risk_level }}" 
+                     data-category="{{ assessment.category }}"
+                     data-clause-text="{{ assessment.clause_text | lower }}">
+                    
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="badge bg-light text-dark fs-6">
+                                Clause {{ assessment.clause_index }}
+                            </span>
+                            <span class="risk-badge risk-{{ assessment.risk_level }}">
+                                {{ assessment.risk_level | title }}
+                            </span>
+                            <span class="badge bg-light text-muted">
+                                {{ assessment.category | replace('_', ' ') | title }}
+                            </span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-bold text-{% if assessment.risk_score > 0.7 %}danger{% elif assessment.risk_score > 0.4 %}warning{% else %}success{% endif %}">
+                                {{ (assessment.risk_score * 100) | round | int }}%
+                            </span>
+                            <button class="btn btn-sm btn-outline-secondary toggle-clause" 
+                                    data-bs-toggle="collapse" 
+                                    data-bs-target="#clause-{{ assessment.clause_index }}">
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="collapse" id="clause-{{ assessment.clause_index }}">
+                        <!-- Clause Text -->
+                        <div class="clause-text mb-3">
+                            {{ assessment.clause_text }}
+                        </div>
+
+                        <!-- Risk Assessment -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-8">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body p-3">
+                                        <h6 class="card-title mb-2">
+                                            <i class="fas fa-lightbulb text-warning me-2"></i>
+                                            Redline Suggestion
+                                        </h6>
+                                        <p class="card-text mb-0 small">
+                                            {{ assessment.redline_suggestion }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body p-3">
+                                        <h6 class="card-title mb-2">
+                                            <i class="fas fa-chart-bar text-primary me-2"></i>
+                                            Risk Metrics
+                                        </h6>
+                                        <div class="small">
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span>Risk Score:</span>
+                                                <strong>{{ (assessment.risk_score * 100) | round | int }}%</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span>Category:</span>
+                                                <strong>{{ assessment.category | replace('_', ' ') | title }}</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <span>Word Count:</span>
+                                                <strong>{{ assessment.word_count }}</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex gap-2 pt-2 border-top">
+                            <button class="btn btn-sm btn-outline-primary" 
+                                    onclick="copyClause({{ assessment.clause_index }})">
+                                <i class="fas fa-copy me-1"></i>Copy Text
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary" 
+                                    onclick="copyToClipboard('{{ assessment.redline_suggestion | replace("'", "\\'") }}')">
+                                <i class="fas fa-clipboard me-1"></i>Copy Suggestion
+                            </button>
+                            <button class="btn btn-sm btn-outline-info" 
+                                    onclick="highlightRisk('{{ assessment.risk_level }}')">
+                                <i class="fas fa-highlighter me-1"></i>Highlight Similar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if not assessments %}
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3" style="opacity: 0.3;"></i>
+                <h5 class="text-muted">No Assessment Data</h5>
+                <p class="text-muted">This contract hasn't been assessed yet.</p>
+                <a href="{{ url_for('assess_contract', contract_id=contract_id) }}" class="btn btn-primary">
+                    <i class="fas fa-play me-2"></i>Start Assessment
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Search and filter functionality
+let allAssessments = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Store all assessment elements
+    allAssessments = Array.from(document.querySelectorAll('.assessment-item'));
+    
+    // Setup event listeners
+    setupFilters();
+    setupToggleHandlers();
+    
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+
+function setupFilters() {
+    const searchInput = document.getElementById('search-input');
+    const riskFilter = document.getElementById('risk-filter');
+    const categoryFilter = document.getElementById('category-filter');
+    
+    [searchInput, riskFilter, categoryFilter].forEach(element => {
+        if (element) {
+            element.addEventListener('input', filterAssessments);
+            element.addEventListener('change', filterAssessments);
+        }
+    });
+}
+
+function filterAssessments() {
+    const searchTerm = document.getElementById('search-input').value.toLowerCase();
+    const riskFilter = document.getElementById('risk-filter').value;
+    const categoryFilter = document.getElementById('category-filter').value;
+    
+    let visibleCount = 0;
+    
+    allAssessments.forEach(item => {
+        const clauseText = item.dataset.clauseText || '';
+        const riskLevel = item.dataset.riskLevel || '';
+        const category = item.dataset.category || '';
+        
+        const matchesSearch = !searchTerm || clauseText.includes(searchTerm);
+        const matchesRisk = !riskFilter || riskLevel === riskFilter;
+        const matchesCategory = !categoryFilter || category === categoryFilter;
+        
+        if (matchesSearch && matchesRisk && matchesCategory) {
+            item.style.display = 'block';
+            visibleCount++;
+        } else {
+            item.style.display = 'none';
+        }
+    });
+    
+    // Update results count
+    const resultsCount = document.getElementById('results-count');
+    if (resultsCount) {
+        resultsCount.textContent = `(${visibleCount} clauses shown)`;
+    }
+}
+
+function clearFilters() {
+    document.getElementById('search-input').value = '';
+    document.getElementById('risk-filter').value = '';
+    document.getElementById('category-filter').value = '';
+    filterAssessments();
+}
+
+function setupToggleHandlers() {
+    document.querySelectorAll('.toggle-clause').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const icon = this.querySelector('i');
+            setTimeout(() => {
+                const target = document.querySelector(this.dataset.bsTarget);
+                if (target && target.classList.contains('show')) {
+                    icon.className = 'fas fa-chevron-up';
+                } else {
+                    icon.className = 'fas fa-chevron-down';
+                }
+            }, 200);
+        });
+    });
+}
+
+function expandAll() {
+    document.querySelectorAll('.collapse').forEach(collapse => {
+        if (!collapse.classList.contains('show')) {
+            new bootstrap.Collapse(collapse).show();
+        }
+    });
+    
+    // Update all toggle buttons
+    document.querySelectorAll('.toggle-clause i').forEach(icon => {
+        icon.className = 'fas fa-chevron-up';
+    });
+}
+
+function collapseAll() {
+    document.querySelectorAll('.collapse').forEach(collapse => {
+        if (collapse.classList.contains('show')) {
+            new bootstrap.Collapse(collapse).hide();
+        }
+    });
+    
+    // Update all toggle buttons
+    document.querySelectorAll('.toggle-clause i').forEach(icon => {
+        icon.className = 'fas fa-chevron-down';
+    });
+}
+
+function copyClause(clauseIndex) {
+    const clauseElement = document.querySelector(`#clause-${clauseIndex} .clause-text`);
+    if (clauseElement) {
+        copyToClipboard(clauseElement.textContent.trim());
+    }
+}
+
+function highlightRisk(riskLevel) {
+    // Remove existing highlights
+    document.querySelectorAll('.assessment-item').forEach(item => {
+        item.classList.remove('border-primary', 'bg-light');
+    });
+    
+    // Highlight matching risk levels
+    document.querySelectorAll(`[data-risk-level="${riskLevel}"]`).forEach(item => {
+        item.classList.add('border-primary', 'bg-light');
+        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    
+    // Auto-remove highlight after 3 seconds
+    setTimeout(() => {
+        document.querySelectorAll('.assessment-item').forEach(item => {
+            item.classList.remove('border-primary', 'bg-light');
+        });
+    }, 3000);
+}
+
+// Print styles
+window.addEventListener('beforeprint', function() {
+    // Expand all clauses for printing
+    expandAll();
+    
+    // Hide filter controls
+    document.querySelectorAll('.card-body:first-child, .d-flex.gap-2').forEach(el => {
+        el.style.display = 'none';
+    });
+});
+
+window.addEventListener('afterprint', function() {
+    // Restore UI after printing
+    document.querySelectorAll('.card-body:first-child, .d-flex.gap-2').forEach(el => {
+        el.style.display = '';
+    });
+});
+</script>
+{% endblock %}

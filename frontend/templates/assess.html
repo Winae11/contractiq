@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}Assess Contract - {{ contract.filename }} - ContractIQ{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Page Header -->
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold text-primary mb-3">
+                    <i class="fas fa-search me-3"></i>
+                    Ready to Assess
+                </h1>
+                <p class="lead text-muted">
+                    Begin AI-powered risk analysis of your contract
+                </p>
+            </div>
+
+            <!-- Contract Information -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-contract text-primary me-2"></i>
+                        Contract Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-file-{{ 'pdf' if contract.file_type == 'pdf' else 'word' if contract.file_type == 'docx' else 'alt' }} 
+                                   fa-2x text-{{ 'danger' if contract.file_type == 'pdf' else 'primary' if contract.file_type == 'docx' else 'secondary' }} me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">{{ contract.filename }}</h6>
+                                    <small class="text-muted">{{ contract.file_size | filesize }} • {{ contract.file_type | upper }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-calendar-alt fa-2x text-info me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">Upload Date</h6>
+                                    <small class="text-muted">{{ contract.upload_date | datetime }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-tag fa-2x text-success me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">Current Status</h6>
+                                    <span class="badge bg-{% if contract.status == 'assessed' %}success{% else %}secondary{% endif %}">
+                                        {{ contract.status | title }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-database fa-2x text-warning me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">Contract ID</h6>
+                                    <small class="text-muted font-monospace">#{{ contract.id }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assessment Overview -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle text-primary me-2"></i>
+                        What Happens Next
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-4 text-center">
+                            <div class="mb-3">
+                                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                                     style="width: 60px; height: 60px;">
+                                    <i class="fas fa-cut fa-lg"></i>
+                                </div>
+                            </div>
+                            <h6>1. Text Analysis</h6>
+                            <p class="small text-muted">
+                                Contract is split into individual clauses for detailed analysis
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="mb-3">
+                                <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                                     style="width: 60px; height: 60px;">
+                                    <i class="fas fa-brain fa-lg"></i>
+                                </div>
+                            </div>
+                            <h6>2. AI Assessment</h6>
+                            <p class="small text-muted">
+                                Each clause is analyzed for risk factors using advanced AI models
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="mb-3">
+                                <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                                     style="width: 60px; height: 60px;">
+                                    <i class="fas fa-chart-line fa-lg"></i>
+                                </div>
+                            </div>
+                            <h6>3. Results & Insights</h6>
+                            <p class="small text-muted">
+                                Comprehensive report with risk scores and redline suggestions
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assessment Features -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-star text-primary me-2"></i>
+                        Assessment Features
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                                <div>
+                                    <strong>Risk Categorization</strong><br>
+                                    <small class="text-muted">Liability, termination, indemnification, and more</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                                <div>
+                                    <strong>Risk Scoring</strong><br>
+                                    <small class="text-muted">Numerical risk assessment from 0-100%</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                                <div>
+                                    <strong>Redline Suggestions</strong><br>
+                                    <small class="text-muted">Actionable recommendations for each clause</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                                <div>
+                                    <strong>Detailed Reports</strong><br>
+                                    <small class="text-muted">Comprehensive analysis with insights</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estimated Time -->
+            <div class="alert alert-info">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-clock fa-lg me-3"></i>
+                    <div>
+                        <strong>Estimated Processing Time: 1-2 minutes</strong><br>
+                        <small>Processing time depends on contract length and system load</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-3 justify-content-center">
+                <form method="post" class="d-inline">
+                    <button type="submit" 
+                            id="start-assessment-btn" 
+                            class="btn btn-primary btn-lg">
+                        <i class="fas fa-play me-2"></i>
+                        Start Assessment
+                    </button>
+                </form>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+
+            <!-- Already Assessed Warning -->
+            {% if contract.status == 'assessed' %}
+            <div class="alert alert-warning mt-4">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-exclamation-triangle fa-lg me-3"></i>
+                    <div>
+                        <strong>Already Assessed</strong><br>
+                        This contract has already been assessed. Running assessment again will replace existing results.
+                        <br><br>
+                        <a href="{{ url_for('analysis', contract_id=contract.id) }}" class="btn btn-sm btn-warning">
+                            <i class="fas fa-chart-line me-1"></i>
+                            View Existing Analysis
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const startBtn = document.getElementById('start-assessment-btn');
+    
+    if (form && startBtn) {
+        form.addEventListener('submit', function(e) {
+            // Update button state
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Starting Assessment...';
+            
+            // Show processing message
+            showProcessingMessage();
+        });
+    }
+});
+
+function showProcessingMessage() {
+    // Create processing overlay
+    const overlay = document.createElement('div');
+    overlay.className = 'position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center';
+    overlay.style.backgroundColor = 'rgba(255, 255, 255, 0.9)';
+    overlay.style.zIndex = '9999';
+    overlay.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h5 class="text-primary">Processing Contract...</h5>
+            <p class="text-muted">This may take 1-2 minutes</p>
+            <div class="progress" style="width: 300px;">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                     role="progressbar" 
+                     style="width: 100%"></div>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(overlay);
+}
+</script>
+{% endblock %}

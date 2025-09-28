@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Contract - ContractIQ{% endblock %}
+
+{% block extra_css %}
+<style>
+.upload-area {
+    border: 2px dashed #dee2e6;
+    border-radius: 0.5rem;
+    padding: 3rem 2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background-color: #f8f9fa;
+}
+
+.upload-area:hover {
+    border-color: #007bff;
+    background-color: #f0f7ff;
+}
+
+.upload-area.drag-over {
+    border-color: #007bff;
+    background-color: #e3f2fd;
+    transform: scale(1.02);
+}
+
+.upload-area.file-selected {
+    border-color: #28a745;
+    background-color: #f0fff4;
+}
+
+.progress {
+    height: 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.progress-bar {
+    transition: width 0.3s ease;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+.container {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Page Header -->
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold text-primary mb-3">
+                    <i class="fas fa-cloud-upload-alt me-3"></i>
+                    Upload Contract
+                </h1>
+                <p class="lead text-muted">
+                    Upload your contract file to begin AI-powered risk assessment
+                </p>
+            </div>
+
+            <!-- Upload Form -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-0">
+                    <form id="upload-form" method="post" enctype="multipart/form-data" action="/upload">
+                        <!-- Upload Area -->
+                        <div id="upload-area" class="upload-area">
+                            <div class="text-center">
+                                <i class="fas fa-cloud-upload-alt fa-4x text-primary mb-3"></i>
+                                <h4 class="mb-3">Upload Contract</h4>
+                                <p class="text-muted mb-3">
+                                    Drag and drop your contract file here, or click to browse
+                                </p>
+                                <p class="small text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Supported formats: PDF, DOCX, TXT (Max 16MB)
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Hidden File Input -->
+                        <input type="file" id="file-input" name="file" accept=".pdf,.docx,.txt" style="display: none;">
+
+                        <!-- Upload Progress -->
+                        <div id="upload-progress" class="d-none mt-4 mx-4 mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold">Uploading...</span>
+                                <span class="text-muted">Processing file</span>
+                            </div>
+                            <div class="progress">
+                                <div id="progress-bar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- File Requirements -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="card border-0 bg-light h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-file-pdf fa-2x text-danger mb-2"></i>
+                            <h6 class="card-title">PDF Documents</h6>
+                            <p class="card-text small text-muted">
+                                Portable Document Format files with text content
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 bg-light h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-file-word fa-2x text-primary mb-2"></i>
+                            <h6 class="card-title">DOCX Files</h6>
+                            <p class="card-text small text-muted">
+                                Microsoft Word documents (.docx format)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 bg-light h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-file-alt fa-2x text-secondary mb-2"></i>
+                            <h6 class="card-title">Text Files</h6>
+                            <p class="card-text small text-muted">
+                                Plain text files with contract content
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guidelines -->
+            <div class="card border-0 bg-light">
+                <div class="card-header bg-transparent border-0 pb-0">
+                    <h6 class="mb-0">
+                        <i class="fas fa-lightbulb text-warning me-2"></i>
+                        Upload Guidelines
+                    </h6>
+                </div>
+                <div class="card-body pt-2">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                                <div>
+                                    <strong>Text Quality:</strong><br>
+                                    <span class="text-muted">Ensure text is readable and searchable</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-shield-alt text-primary me-2 mt-1"></i>
+                                <div>
+                                    <strong>Security:</strong><br>
+                                    <span class="text-muted">Files are processed securely and deleted after analysis</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-file-alt text-info me-2 mt-1"></i>
+                                <div>
+                                    <strong>File Size:</strong><br>
+                                    <span class="text-muted">Maximum 16MB per file</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-clock text-warning me-2 mt-1"></i>
+                                <div>
+                                    <strong>Processing Time:</strong><br>
+                                    <span class="text-muted">Analysis typically completes in 1-2 minutes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="text-center mt-4">
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-chart-dashboard me-2"></i>
+                        View Dashboard
+                    </a>
+                    <a href="{{ url_for('test_clause') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-vial me-2"></i>
+                        Test a Clause
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if duplicate_data %}
+<!-- Duplicate File Modal -->
+<div class="modal fade" id="duplicateModal" tabindex="-1" aria-labelledby="duplicateModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="duplicateModalLabel">
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                    Duplicate File Found
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>A contract with the filename <strong>"{{ duplicate_data.existing_contract.filename }}"</strong> already exists.</p>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Existing Contract Details:</strong><br>
+                    Status: <span class="badge bg-secondary">{{ duplicate_data.existing_contract.status | title }}</span><br>
+                    <small class="text-muted">Choose an option below to proceed.</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Cancel
+                </button>
+                <form method="post" class="d-inline" enctype="multipart/form-data">
+                    <input type="hidden" name="replace_existing" value="true">
+                    <input type="file" name="file" style="display: none;" id="replace-file">
+                    <button type="submit" class="btn btn-warning" onclick="document.getElementById('replace-file').files = document.getElementById('file-input').files;">
+                        <i class="fas fa-sync-alt me-1"></i>Replace Existing
+                    </button>
+                </form>
+                <a href="{{ url_for('analysis', contract_id=duplicate_data.existing_contract.id) }}" class="btn btn-primary">
+                    <i class="fas fa-eye me-1"></i>View Existing
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const duplicateModal = new bootstrap.Modal(document.getElementById('duplicateModal'));
+    duplicateModal.show();
+});
+</script>
+{% endif %}
+{% endblock %}

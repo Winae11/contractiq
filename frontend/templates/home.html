@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block title %}ContractIQ - AI-Powered Contract Risk Assessment{% endblock %}
+
+{% block content %}
+<!-- Enhanced Hero Section -->
+<section class="hero-section-enhanced">
+    <div class="hero-background">
+        <div class="hero-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+        </div>
+    </div>
+    
+    <div class="container position-relative" style="padding-top: 80px; padding-bottom: 80px; z-index: 2;">
+        <div class="row align-items-center min-vh-50">
+            
+            <!-- Left Side -->
+            <div class="col-lg-6">
+                <div class="hero-badge fade-in-up mb-4">
+                    <i class="fas fa-sparkles me-2"></i>
+                    AI-Powered Contract Analysis
+                </div>
+                
+                <h1 class="hero-title-enhanced fade-in-up">
+                    Smart Contract
+                    <span class="text-gradient-hero">Risk Assessment</span>
+                </h1>
+                
+                <p class="hero-subtitle-enhanced fade-in-up">
+                    Leverage cutting-edge AI to identify potential risks in your contracts before you sign. 
+                    Upload, analyze, and get actionable insights in minutes, not hours.
+                </p>
+
+                <!-- Feature highlights -->
+                <div class="hero-features fade-in-up mb-4">
+                    <!-- <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>99% Accuracy Rate</span>
+                    </div> -->
+                    <div class="feature-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Results in Minutes</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Enterprise Security</span>
+                    </div>
+                </div>
+
+                <!-- Enhanced Buttons -->
+                <div class="hero-buttons fade-in-up">
+                    <a href="{{ url_for('upload_contract') }}" class="btn btn-hero-primary btn-lg">
+                        <i class="fas fa-upload me-2"></i>
+                        Upload Contract
+                        <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                    <a href="{{ url_for('test_clause') }}" class="btn btn-hero-outline btn-lg">
+                        <i class="fas fa-vial me-2"></i>
+                        Test a Clause
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Side Enhanced Visual -->
+            <div class="col-lg-6">
+                <div class="hero-visual fade-in-up">
+                    <div class="visual-container">
+                        <div class="floating-card card-1">
+                            <i class="fas fa-file-contract"></i>
+                            <span>Contract Analysis</span>
+                        </div>
+                        <div class="floating-card card-2">
+                            <i class="fas fa-brain"></i>
+                            <span>AI Processing</span>
+                        </div>
+                        <div class="floating-card card-3">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Risk Report</span>
+                        </div>
+                        <div class="central-shield">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- System Status   colorcode of icons 14328D and cards -->
+<section style="padding-top: 80px;padding-bottom: 80px;">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class=" text-center">
+                    <div class="stat-number">
+                        <span class="status-indicator {% if system_status.backend_connected %}status-healthy{% else %}status-error{% endif %}"></span>
+                        {% if system_status.backend_connected %}Online{% else %}Offline{% endif %}
+                    </div>
+                    <div class="stat-label">Backend Status</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class=" text-center">
+                    <div class="stat-number">{{ system_status.total_contracts or 0 }}</div>
+                    <div class="stat-label">Total Contracts</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class=" text-center">
+                    <div class="stat-number">
+                        <span class="status-indicator {% if system_status.model_loaded %}status-healthy{% else %}status-warning{% endif %}"></span>
+                        {% if system_status.model_loaded %}AI Ready{% else %}Rule-Based{% endif %}
+                    </div>
+                    <div class="stat-label">Assessment Mode</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class=" text-center">
+                    <div class="stat-number">
+                        <i class="fas fa-bolt text-primary"></i>
+                    </div>
+                    <div class="stat-label">Powered by AI</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Contracts -->
+<!-- Recent Contracts -->
+{% if contracts %}
+<section class="py-5 " >
+    <div class="container ">
+        <!-- Heading -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0 fw-bold" style="color:#14328D; font-family:'Poppins', sans-serif;">
+                <i class="fas fa-clock me-2" style="color:#7491E7;"></i>
+                Recent Contracts
+            </h2>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-custom">
+                View All <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        
+        <div class="row g-4">
+            {% for contract in contracts %}
+            <div class="col-lg-4 col-md-6">
+                <div class="contract-card h-100">
+                    
+                    <!-- Header -->
+                    <div class="contract-card-header">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-file-{{ 'pdf' if contract.file_type == 'pdf' else 'word' if contract.file_type == 'docx' else 'alt' }} me-2" style="color:#14328D;"></i>
+                            <strong>{{ contract.filename[:20] }}{% if contract.filename|length > 20 %}...{% endif %}</strong>
+                        </div>
+                        {% if contract.status == 'assessed' %}
+                            <span class="badge bg-assessed">
+                                <i class="fas fa-check me-1"></i>Assessed
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                <i class="fas fa-hourglass-half me-1"></i>Pending
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Body -->
+                    <div class="contract-card-body">
+                        <div class="row text-center mb-3">
+                            <div class="col-4">
+                                <small class="text-muted">Size</small><br>
+                                <strong>{{ contract.file_size | filesize }}</strong>
+                            </div>
+                            <div class="col-4">
+                                <small class="text-muted">Type</small><br>
+                                <strong>{{ contract.file_type | upper }}</strong>
+                            </div>
+                            <div class="col-4">
+                                <small class="text-muted">Risk</small><br>
+                                {% if contract.avg_risk_score %}
+                                    <strong style="color:{% if contract.avg_risk_score > 0.7 %}#dc3545{% elif contract.avg_risk_score > 0.4 %}#ffc107{% else %}#28a745{% endif %};">
+                                        {{ (contract.avg_risk_score * 100) | round | int }}%
+                                    </strong>
+                                {% else %}
+                                    <strong class="text-muted">-</strong>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        {% if contract.status == 'assessed' %}
+                        <div class="mb-3">
+                            <small class="text-muted d-block mb-1">Risk Distribution</small>
+                            <div class="progress" style="height:6px;">
+                                {% set high_count = (contract.high_risk_count | int) if contract.high_risk_count else 0 %}
+                                {% set medium_count = (contract.medium_risk_count | int) if contract.medium_risk_count else 0 %}
+                                {% set low_count = (contract.low_risk_count | int) if contract.low_risk_count else 0 %}
+                                {% set total = high_count + medium_count + low_count %}
+                                {% if total > 0 %}
+                                    <div class="progress-bar bg-danger" style="width: {{ (high_count / total * 100) | round }}%"></div>
+                                    <div class="progress-bar bg-warning" style="width: {{ (medium_count / total * 100) | round }}%"></div>
+                                    <div class="progress-bar bg-success" style="width: {{ (low_count / total * 100) | round }}%"></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="d-flex gap-2">
+                            {% if contract.status == 'assessed' %}
+                                <a href="{{ url_for('analysis', contract_id=contract.id) }}" class="btn btn-analysis flex-fill">
+                                    <i class="fas fa-chart-line me-1"></i>View Analysis
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('assess_contract', contract_id=contract.id) }}" class="btn btn-custom flex-fill">
+                                    <i class="fas fa-play me-1"></i>Assess Now
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="contract-card-footer">
+                        <i class="fas fa-calendar-alt me-1" style="color:#7491E7;"></i>
+                        {{ contract.upload_date | datetime }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+
+<!-- Features Section -->
+<section class="py-5 " >
+  <div class="container">
+    <div class="row   pt-4 text-center">
+
+      <!-- Feature 1 -->
+      <div class="col-lg-3 col-md-3 col-6">
+        <div class="feature-box d-flex flex-column align-items-center p-4">
+          <i class="fas fa-brain fa-2x mb-3" style="color:#14328D;"></i>
+          <h6 class="fw-bold" style="color:#14328D;">AI Analysis</h6>
+          <p class="small text-dark">AI models trained to detect risks in contracts.</p>
+        </div>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="col-lg-3 col-md-3 col-6">
+        <div class="feature-box d-flex flex-column align-items-center p-4">
+          <i class="fas fa-bolt fa-2x mb-3" style="color:#14328D;"></i>
+          <h6 class="fw-bold" style="color:#14328D;">Fast</h6>
+          <p class="small text-dark">Get results in minutes, not hours.</p>
+        </div>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="col-lg-3 col-md-3 col-6">
+        <div class="feature-box d-flex flex-column align-items-center p-4">
+          <i class="fas fa-shield-alt fa-2x mb-3" style="color:#14328D;"></i>
+          <h6 class="fw-bold" style="color:#14328D;">Risk Mitigation</h6>
+          <p class="small text-dark">Spot liabilities and risky clauses instantly.</p>
+        </div>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="col-lg-3 col-md-3 col-6">
+        <div class="feature-box d-flex flex-column align-items-center p-4">
+          <i class="fas fa-file-alt fa-2x mb-3" style="color:#14328D;"></i>
+          <h6 class="fw-bold" style="color:#14328D;">Multi-Format</h6>
+          <p class="small text-dark">Supports PDF, DOCX, and TXT uploads.</p>
+        </div>
+      </div>
+
+      <!-- Feature 5 -->
+      <!-- <div class="col-lg-3 col-md-4 col-6">
+        <div class="feature-box d-flex flex-column align-items-center p-4">
+          <i class="fas fa-chart-bar fa-2x mb-3" style="color:#14328D;"></i>
+          <h6 class="fw-bold" style="color:#14328D;">Reports</h6>
+          <p class="small text-dark">Detailed analysis with risk distribution.</p>
+        </div>
+      </div> -->
+
+    </div>
+  </div>
+</section>
+
+
+<!-- Enhanced Call to Action -->
+<section class="cta-section">
+    <div class="container text-center">
+        <div class="cta-content">
+            <h2 class="cta-title mb-4">Ready to Analyze Your Contracts?</h2>
+            <p class="cta-subtitle mb-4">
+                Join thousands of professionals using AI-powered contract risk assessment.
+            </p>
+            <div class="cta-buttons">
+                <a href="{{ url_for('upload_contract') }}" class="btn btn-hero-primary btn-lg">
+                    <i class="fas fa-upload me-2"></i>
+                    Get Started Now
+                    <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+                <a href="{{ url_for('test_clause') }}" class="btn btn-hero-outline btn-lg">
+                    <i class="fas fa-vial me-2"></i>
+                    Try a Sample
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Initialize assessment buttons
+document.addEventListener('DOMContentLoaded', function() {
+    // Add fade-in animation to elements
+    const fadeElements = document.querySelectorAll('.fade-in-up');
+    fadeElements.forEach((el, index) => {
+        el.style.animationDelay = `${index * 0.1}s`;
+    });
+});
+</script>
+{% endblock %}

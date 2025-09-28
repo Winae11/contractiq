@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+
+{% block title %}Test Clause - ContractIQ{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Page Header -->
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold text-primary mb-3">
+                    <i class="fas fa-vial me-3"></i>
+                    Test Clause
+                </h1>
+                <p class="lead text-muted">
+                    Quickly assess the risk level of individual contract clauses
+                </p>
+            </div>
+
+            <!-- Test Form -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit text-primary me-2"></i>
+                        Enter Contract Clause
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" onsubmit="return false;">
+                        <div class="mb-3">
+                            <label for="clause-text" class="form-label">
+                                Clause Text <span class="text-danger">*</span>
+                            </label>
+                            <textarea id="clause-text" 
+                                      name="clause" 
+                                      class="form-control" 
+                                      rows="6" 
+                                      placeholder="Enter the contract clause you want to analyze..."
+                                      required></textarea>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Enter at least 10 characters for meaningful analysis
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-3">
+                            <button type="button" 
+                                    id="test-btn" 
+                                    class="btn btn-primary btn-lg"
+                                    onclick="testClause()">
+                                <i class="fas fa-search me-2"></i>
+                                Analyze Clause
+                            </button>
+                            <button type="button" 
+                                    class="btn btn-outline-secondary btn-lg"
+                                    onclick="clearForm()">
+                                <i class="fas fa-trash me-2"></i>
+                                Clear
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sample Clauses -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent border-0">
+                    <h6 class="mb-0">
+                        <i class="fas fa-lightbulb text-warning me-2"></i>
+                        Sample Clauses to Test
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Click on any sample clause below to test it:</p>
+                    
+                    <div class="row g-3">
+                        {% for clause in sample_clauses %}
+                        <div class="col-md-6">
+                            <div class="card border sample-clause" 
+                                 onclick="useSampleClause(`{{ clause | replace('`', '\\`') }}`)">
+                                <div class="card-body p-3">
+                                    <p class="card-text small mb-0">
+                                        "{{ clause[:80] }}{% if clause|length > 80 %}...{% endif %}"
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test Results -->
+            <div id="test-result" class="d-none">
+                {% if result %}
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent border-0">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-line text-primary me-2"></i>
+                            Analysis Results
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-4">
+                            <!-- Risk Score -->
+                            <div class="col-md-4">
+                                <div class="text-center p-4 bg-light rounded">
+                                    <div class="mb-3">
+                                        <i class="fas fa-{% if result.risk_level == 'high' %}exclamation-triangle text-danger{% elif result.risk_level == 'medium' %}exclamation-circle text-warning{% else %}check-circle text-success{% endif %} fa-3x"></i>
+                                    </div>
+                                    <h3 class="fw-bold text-{% if result.risk_score > 0.7 %}danger{% elif result.risk_score > 0.4 %}warning{% else %}success{% endif %} mb-2">
+                                        {{ (result.risk_score * 100) | round | int }}%
+                                    </h3>
+                                    <span class="risk-badge risk-{{ result.risk_level }}">
+                                        {{ result.risk_level | title }} Risk
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Risk Details -->
+                            <div class="col-md-8">
+                                <div class="row g-3">
+                                    <div class="col-sm-6">
+                                        <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                                            <span class="text-muted">Risk Level:</span>
+                                            <strong class="text-{% if result.risk_level == 'high' %}danger{% elif result.risk_level == 'medium' %}warning{% else %}success{% endif %}">
+                                                {{ result.risk_level | title }}
+                                            </strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                                            <span class="text-muted">Category:</span>
+                                            <strong>{{ result.category | replace('_', ' ') | title }}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                                            <span class="text-muted">AI Analysis:</span>
+                                            <strong class="text-{% if result.ai_model_used %}success{% else %}warning{% endif %}">
+                                                {% if result.ai_model_used %}Active{% else %}Rule-Based{% endif %}
+                                            </strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                                            <span class="text-muted">Word Count:</span>
+                                            <strong>{{ result.text.split() | length }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Analyzed Text -->
+                        <div class="mt-4">
+                            <h6 class="mb-3">
+                                <i class="fas fa-file-alt text-primary me-2"></i>
+                                Analyzed Text
+                            </h6>
+                            <div class="clause-text">
+                                {{ result.text }}
+                            </div>
+                        </div>
+
+                        <!-- Redline Suggestion -->
+                        <div class="mt-4">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title mb-3">
+                                        <i class="fas fa-lightbulb text-warning me-2"></i>
+                                        Redline Suggestion
+                                    </h6>
+                                    <p class="card-text mb-3">
+                                        {{ result.redline_suggestion }}
+                                    </p>
+                                    <button class="btn btn-sm btn-outline-primary" 
+                                            onclick="copyToClipboard('{{ result.redline_suggestion | replace("'", "\\'") }}')">
+                                        <i class="fas fa-copy me-1"></i>
+                                        Copy Suggestion
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="mt-4 d-flex gap-2 flex-wrap">
+                            <button class="btn btn-primary" onclick="testAnother()">
+                                <i class="fas fa-plus me-2"></i>
+                                Test Another Clause
+                            </button>
+                            <button class="btn btn-outline-secondary" 
+                                    onclick="copyToClipboard('{{ result.text | replace("'", "\\'") }}')">
+                                <i class="fas fa-copy me-2"></i>
+                                Copy Original Text
+                            </button>
+                            <a href="{{ url_for('upload_contract') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-upload me-2"></i>
+                                Upload Full Contract
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="text-center mt-5">
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{{ url_for('upload_contract') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-upload me-2"></i>
+                        Upload Contract
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-chart-dashboard me-2"></i>
+                        View Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function clearForm() {
+    document.getElementById('clause-text').value = '';
+    document.getElementById('test-result').classList.add('d-none');
+}
+
+function testAnother() {
+    clearForm();
+    document.getElementById('clause-text').focus();
+}
+
+// Sample clause styling
+document.addEventListener('DOMContentLoaded', function() {
+    // Add hover effects to sample clauses
+    document.querySelectorAll('.sample-clause').forEach(card => {
+        card.style.cursor = 'pointer';
+        card.addEventListener('mouseenter', function() {
+            this.classList.add('border-primary');
+        });
+        card.addEventListener('mouseleave', function() {
+            this.classList.remove('border-primary');
+        });
+    });
+
+    // Auto-resize textarea
+    const textarea = document.getElementById('clause-text');
+    if (textarea) {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.max(150, this.scrollHeight) + 'px';
+        });
+    }
+
+    // Show result if exists
+    {% if result %}
+    document.getElementById('test-result').classList.remove('d-none');
+    document.getElementById('test-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    {% endif %}
+});
+
+// Enhanced test clause function with better UX
+function testClause() {
+    const textarea = document.getElementById('clause-text');
+    const testBtn = document.getElementById('test-btn');
+    const resultContainer = document.getElementById('test-result');
+    
+    if (!textarea.value.trim()) {
+        textarea.focus();
+        textarea.classList.add('is-invalid');
+        setTimeout(() => textarea.classList.remove('is-invalid'), 2000);
+        return false;
+    }
+    
+    if (textarea.value.trim().length < 10) {
+        textarea.focus();
+        showAlert('Please enter at least 10 characters for meaningful analysis.', 'warning');
+        return false;
+    }
+    
+    // Update button state
+    const originalText = testBtn.innerHTML;
+    testBtn.disabled = true;
+    testBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Analyzing...';
+    
+    // Show loading state
+    resultContainer.innerHTML = `
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h5 class="text-muted">Analyzing clause...</h5>
+                <p class="text-muted mb-0">This may take a few seconds</p>
+            </div>
+        </div>
+    `;
+    resultContainer.classList.remove('d-none');
+    
+    // Make AJAX request
+    fetch('/test', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `clause=${encodeURIComponent(textarea.value)}`
+    })
+    .then(response => response.text())
+    .then(html => {
+        // Parse the response to extract the result
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const result = doc.querySelector('#test-result');
+        
+        if (result) {
+            resultContainer.innerHTML = result.innerHTML;
+            resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    })
+    .catch(error => {
+        console.error('Test error:', error);
+        resultContainer.innerHTML = `
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                    <h5 class="text-danger">Analysis Failed</h5>
+                    <p class="text-muted">Please try again or check your connection.</p>
+                    <button class="btn btn-primary" onclick="testClause()">
+                        <i class="fas fa-redo me-2"></i>Try Again
+                    </button>
+                </div>
+            </div>
+        `;
+    })
+    .finally(() => {
+        // Restore button state
+        testBtn.disabled = false;
+        testBtn.innerHTML = originalText;
+    });
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'Enter') {
+        e.preventDefault();
+        testClause();
+    }
+    if (e.ctrlKey && e.key === 'l') {
+        e.preventDefault();
+        clearForm();
+    }
+});
+</script>
+{% endblock %}

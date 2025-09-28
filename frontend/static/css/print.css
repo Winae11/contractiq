@@ -1,0 +1,229 @@
+/* Print Styles for ContractIQ */
+
+@media print {
+    /* General Print Styles */
+    * {
+        background: white !important;
+        color: black !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+
+    body {
+        font-size: 12pt;
+        line-height: 1.4;
+        color: black;
+        background: white;
+    }
+
+    .container {
+        width: auto;
+        margin: 0;
+        padding: 0;
+        max-width: none;
+    }
+
+    /* Hide elements that shouldn't be printed */
+    .navbar,
+    .btn,
+    .alert,
+    footer,
+    .card-header .d-flex.gap-2,
+    .d-flex.gap-2:has(.btn),
+    #upload-area,
+    .upload-area,
+    .modal,
+    .dropdown,
+    .tooltip,
+    .popover {
+        display: none !important;
+    }
+
+    /* Page breaks */
+    .card {
+        page-break-inside: avoid;
+        margin-bottom: 1rem;
+        border: 1px solid #ddd !important;
+    }
+
+    .assessment-item {
+        page-break-inside: avoid;
+        border: 1px solid #ddd !important;
+        margin-bottom: 1rem;
+        padding: 1rem;
+    }
+
+    /* Headers and titles */
+    h1, h2, h3, h4, h5, h6 {
+        color: black !important;
+        page-break-after: avoid;
+    }
+
+    .display-1, .display-2, .display-3, 
+    .display-4, .display-5, .display-6 {
+        font-size: 24pt !important;
+        font-weight: bold;
+        margin-bottom: 1rem;
+    }
+
+    /* Links */
+    a {
+        color: black !important;
+        text-decoration: underline;
+    }
+
+    a[href]:after {
+        content: " (" attr(href) ")";
+        font-size: 9pt;
+        color: #666;
+    }
+
+    /* Tables */
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        margin-bottom: 1rem;
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+    }
+
+    th {
+        background-color: #f5f5f5 !important;
+        font-weight: bold;
+    }
+
+    /* Progress bars */
+    .progress {
+        border: 1px solid #ddd;
+        height: 8px;
+        background: white !important;
+    }
+
+    .progress-bar {
+        background: #666 !important;
+    }
+
+    /* Badges */
+    .badge {
+        border: 1px solid #ddd;
+        padding: 2px 6px;
+        font-size: 9pt;
+        background: white !important;
+        color: black !important;
+    }
+
+    /* Risk badges */
+    .risk-critical,
+    .risk-high {
+        background: #f8f8f8 !important;
+        border: 2px solid #000 !important;
+        font-weight: bold;
+    }
+
+    .risk-medium {
+        background: #f0f0f0 !important;
+        border: 1px solid #666 !important;
+    }
+
+    .risk-low,
+    .risk-minimal {
+        background: white !important;
+        border: 1px solid #ccc !important;
+    }
+
+    /* Clause text */
+    .clause-text {
+        background: #f9f9f9 !important;
+        border-left: 3px solid #333 !important;
+        padding: 0.5rem;
+        font-family: "Times New Roman", serif;
+        margin: 0.5rem 0;
+        page-break-inside: avoid;
+    }
+
+    /* Cards */
+    .card-body {
+        padding: 1rem;
+    }
+
+    .card-header {
+        border-bottom: 1px solid #ddd;
+        padding: 0.5rem 1rem;
+        background: #f5f5f5 !important;
+        font-weight: bold;
+    }
+
+    /* Statistics */
+    .stat-number {
+        font-size: 18pt;
+        font-weight: bold;
+        color: black !important;
+    }
+
+    /* Icons - replace with text */
+    .fas, .far, .fab {
+        font-size: 0 !important;
+    }
+
+    .fas:before,
+    .far:before,
+    .fab:before {
+        content: "";
+    }
+
+    /* Add text labels for important icons */
+    .fa-file-contract:after { content: "[Contract]"; }
+    .fa-exclamation-triangle:after { content: "[Warning]"; }
+    .fa-check-circle:after { content: "[Success]"; }
+    .fa-chart-line:after { content: "[Analysis]"; }
+    .fa-lightbulb:after { content: "[Suggestion]"; }
+
+    /* Print header */
+    @page {
+        margin: 1in;
+        @top-center {
+            content: "ContractIQ - Contract Analysis Report";
+        }
+        @bottom-center {
+            content: "Page " counter(page) " of " counter(pages);
+        }
+    }
+
+    /* Print-specific classes */
+    .print-only {
+        display: block !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    /* Ensure contract analysis is readable */
+    .assessment-item .d-flex {
+        display: block !important;
+    }
+
+    .assessment-item .d-flex > * {
+        margin-bottom: 0.5rem;
+    }
+
+    /* Summary sections */
+    .row.g-4 > .col-md-3,
+    .row.g-4 > .col-md-4,
+    .row.g-4 > .col-md-6 {
+        width: 50% !important;
+        float: left;
+        margin-bottom: 1rem;
+    }
+
+    /* Clear floats */
+    .row.g-4:after {
+        content: "";
+        display: table;
+        clear: both;
+    }
+}

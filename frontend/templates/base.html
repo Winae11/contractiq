@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ContractIQ - AI-Powered Contract Risk Assessment{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/logo.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='images/logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/logo.png') }}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+   <!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+    <div class="container">
+
+        <!-- Logo Image -->
+        <a class="navbar-brand d-flex align-items-center" href="{{ url_for('home') }}">
+            <img src="{{ url_for('static', filename='images/image.png') }}" 
+                 alt="ContractIQ Logo" 
+                 height="80" class="me-2">
+        </a>
+        
+        <!-- Toggler -->
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <!-- Navbar Links -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item me-3">
+                    <a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">
+                        <i class="fas fa-home me-1 nav-icon"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item me-3">
+                    <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+                        <i class="fas fa-chart-line me-1 nav-icon"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item me-3">
+                    <a class="nav-link {% if request.endpoint == 'upload_contract' %}active{% endif %}" href="{{ url_for('upload_contract') }}">
+                        <i class="fas fa-upload me-1 nav-icon"></i>Upload
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'test_clause' %}active{% endif %}" href="{{ url_for('test_clause') }}">
+                        <i class="fas fa-vial me-1 nav-icon"></i>Test Clause
+                    </a>
+                </li>
+            </ul>
+            
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'settings' %}active{% endif %}" href="{{ url_for('settings') }}">
+                        <i class="fas fa-cog nav-icon me-1"></i>Settings
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mt-3">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' or category == 'error' %}exclamation-triangle{% elif category == 'warning' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light mt-5 py-5 border-top">
+  <div class="container">
+    <div class="row align-items-center gy-4">
+
+      <!-- Brand block -->
+      <div class="col-12 col-md-4 text-center text-md-start">
+        <a href="/" class="d-inline-flex align-items-center text-decoration-none">
+          <!-- Logo image -->
+          <img src="/static/images/image.png" alt="ContractIQ logo" height="60" class="me-2">
+        </a>
+        <div class="mt-2">
+          <span class="d-block fw-semibold text-dark">ContractIQ</span>
+          <small class="text-muted">AI‑Powered Contract Risk Assessment</small>
+        </div>
+      </div>
+
+      <!-- Navigation links -->
+      <div class="col-12 col-md-5">
+        <div class="d-flex justify-content-center justify-content-md-start gap-3">
+          <a href="/about" class="text-muted text-decoration-none">About</a>
+          <a href="/features" class="text-muted text-decoration-none">Features</a>
+          <a href="/pricing" class="text-muted text-decoration-none">Pricing</a>
+          <a href="/docs" class="text-muted text-decoration-none">Docs</a>
+          <a href="/contact" class="text-muted text-decoration-none">Contact</a>
+        </div>
+      </div>
+
+      <!-- Social + copyright -->
+      <div class="col-12 col-md-3">
+        <div class="d-flex justify-content-center justify-content-md-end align-items-center gap-3">
+          <a href="https://twitter.com/yourhandle" class="text-muted" aria-label="X / Twitter">
+            <i class="fab fa-x-twitter fa-lg"></i>
+          </a>
+          <a href="https://www.linkedin.com/company/yourcompany" class="text-muted" aria-label="LinkedIn">
+            <i class="fab fa-linkedin fa-lg"></i>
+          </a>
+          <a href="https://github.com/yourorg" class="text-muted" aria-label="GitHub">
+            <i class="fab fa-github fa-lg"></i>
+          </a>
+          <a href="mailto:hello@contractiq.com" class="text-muted" aria-label="Email">
+            <i class="fas fa-envelope fa-lg"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <hr class="my-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center text-muted small">
+          <div>
+            © <span id="year"></span> ContractIQ. All rights reserved.
+          </div>
+          <div class="mt-2 mt-md-0 d-flex gap-3">
+            <a href="/legal/terms" class="text-muted text-decoration-none">Terms</a>
+            <a href="/legal/privacy" class="text-muted text-decoration-none">Privacy</a>
+            <a href="/legal/security" class="text-muted text-decoration-none">Security</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</footer>
+
+
+    <!-- Bootstrap 5 JavaScript -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
