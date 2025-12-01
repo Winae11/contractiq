@@ -67,3 +67,28 @@ data/
 # Temporary files
 temp/
 tmp/
+
+# Testing / coverage
+.coverage
+.coverage.*
+.pytest_cache/
+.mypy_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Hugging Face / transformers cache
+.cache/
+transformers_cache/
+.cache/huggingface/
+
+# Node / frontend
+frontend/node_modules/
+node_modules/
+frontend/build/
+
+# Common editor swap
+*~
+
+# Keep README and config tracked (explicit allowlist if needed)
+!README.md
