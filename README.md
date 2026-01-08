@@ -176,9 +176,7 @@ contractiq/
 - API documentation
 - Multi-language support
 
-## 📝 License
 
-MIT License - feel free to use this project for personal or commercial purposes.
 
 ## 🤝 Contributing
 
@@ -190,7 +188,7 @@ MIT License - feel free to use this project for personal or commercial purposes.
 ## 📞 Support
 
 - **GitHub Issues**: [Report bugs or request features](https://github.com/winae11/contractiq/issues)
-- **Email**: [Your email for support]
+- **Email**: vyjadhav25@gmail.com
 
 ## 🎉 Acknowledgments
 
@@ -200,4 +198,3 @@ MIT License - feel free to use this project for personal or commercial purposes.
 
 ---
 
-**Made with ❤️ by [Your Name]**
